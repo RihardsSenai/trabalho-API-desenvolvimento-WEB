@@ -1,0 +1,1107 @@
+openapi: 3.0.3
+info:
+  title: API DDAToolStock
+  description: API para gestao do estoque de pastilhas industriais da DDA Metalurgica, cobrindo cadastros, movimentacoes, alertas, relatorios e auditoria.
+  version: 1.0.0
+  contact:
+    name: Rihards
+servers:
+  - url: https://api.ddametalurgica.com.br/v1
+tags:
+  - name: Autenticacao
+  - name: Usuarios
+  - name: Fabricantes
+  - name: Fornecedores
+  - name: Pastilhas
+  - name: Movimentacoes
+  - name: Alertas
+  - name: Relatorios
+  - name: Auditoria
+paths:
+  /auth/login:
+    post:
+      tags: [Autenticacao]
+      summary: Autenticar usuario
+      operationId: autenticarUsuario
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              login: rihards.metra
+              senha: senha123
+      responses:
+        '200':
+          description: Autenticacao realizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+
+  /usuarios:
+    get:
+      tags: [Usuarios]
+      summary: Listar usuarios
+      operationId: listarUsuarios
+      parameters:
+        - $ref: '#/components/parameters/PaginaParam'
+        - $ref: '#/components/parameters/TamanhoParam'
+        - name: perfil
+          in: query
+          schema:
+            $ref: '#/components/schemas/PerfilUsuario'
+      responses:
+        '200':
+          description: Lista de usuarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Usuario'
+        '401':
+          $ref: '#/components/responses/NaoAutorizado'
+    post:
+      tags: [Usuarios]
+      summary: Cadastrar usuario
+      description: Restrito a usuarios com perfil GERENTE, conforme RN06.
+      operationId: criarUsuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioInput'
+      responses:
+        '201':
+          description: Usuario criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '403':
+          $ref: '#/components/responses/Proibido'
+        '409':
+          $ref: '#/components/responses/Conflito'
+
+  /usuarios/{usuarioId}:
+    parameters:
+      - $ref: '#/components/parameters/UsuarioIdParam'
+    get:
+      tags: [Usuarios]
+      summary: Consultar usuario por id
+      operationId: obterUsuario
+      responses:
+        '200':
+          description: Dados do usuario
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /fabricantes:
+    get:
+      tags: [Fabricantes]
+      summary: Listar fabricantes
+      operationId: listarFabricantes
+      parameters:
+        - $ref: '#/components/parameters/PaginaParam'
+        - $ref: '#/components/parameters/TamanhoParam'
+        - name: nome
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de fabricantes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Parceiro'
+    post:
+      tags: [Fabricantes]
+      summary: Cadastrar fabricante
+      operationId: criarFabricante
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParceiroInput'
+            example:
+              nome: Sandvik Coromant
+              cnpj: '12345678000190'
+              contato: contato@sandvik.com.br
+      responses:
+        '201':
+          description: Fabricante criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parceiro'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '409':
+          $ref: '#/components/responses/Conflito'
+
+  /fabricantes/{fabricanteId}:
+    parameters:
+      - $ref: '#/components/parameters/FabricanteIdParam'
+    get:
+      tags: [Fabricantes]
+      summary: Consultar fabricante por id
+      operationId: obterFabricante
+      responses:
+        '200':
+          description: Dados do fabricante
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parceiro'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+    put:
+      tags: [Fabricantes]
+      summary: Atualizar fabricante
+      operationId: atualizarFabricante
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParceiroInput'
+      responses:
+        '200':
+          description: Fabricante atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parceiro'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+    delete:
+      tags: [Fabricantes]
+      summary: Remover fabricante
+      operationId: removerFabricante
+      responses:
+        '204':
+          description: Fabricante removido com sucesso
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflito'
+
+  /fornecedores:
+    get:
+      tags: [Fornecedores]
+      summary: Listar fornecedores
+      operationId: listarFornecedores
+      parameters:
+        - $ref: '#/components/parameters/PaginaParam'
+        - $ref: '#/components/parameters/TamanhoParam'
+        - name: nome
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de fornecedores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Parceiro'
+    post:
+      tags: [Fornecedores]
+      summary: Cadastrar fornecedor
+      operationId: criarFornecedor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParceiroInput'
+      responses:
+        '201':
+          description: Fornecedor criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parceiro'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '409':
+          $ref: '#/components/responses/Conflito'
+
+  /fornecedores/{fornecedorId}:
+    parameters:
+      - $ref: '#/components/parameters/FornecedorIdParam'
+    get:
+      tags: [Fornecedores]
+      summary: Consultar fornecedor por id
+      operationId: obterFornecedor
+      responses:
+        '200':
+          description: Dados do fornecedor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parceiro'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+    put:
+      tags: [Fornecedores]
+      summary: Atualizar fornecedor
+      operationId: atualizarFornecedor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParceiroInput'
+      responses:
+        '200':
+          description: Fornecedor atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parceiro'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+    delete:
+      tags: [Fornecedores]
+      summary: Remover fornecedor
+      operationId: removerFornecedor
+      responses:
+        '204':
+          description: Fornecedor removido com sucesso
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflito'
+
+  /pastilhas:
+    get:
+      tags: [Pastilhas]
+      summary: Listar tipos de pastilhas
+      description: Consulta o catalogo com filtros, conforme RF05.
+      operationId: listarPastilhas
+      parameters:
+        - $ref: '#/components/parameters/PaginaParam'
+        - $ref: '#/components/parameters/TamanhoParam'
+        - name: codigo
+          in: query
+          schema:
+            type: string
+        - name: descricao
+          in: query
+          schema:
+            type: string
+        - name: situacaoEstoque
+          in: query
+          schema:
+            $ref: '#/components/schemas/SituacaoEstoque'
+      responses:
+        '200':
+          description: Lista de pastilhas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pastilha'
+    post:
+      tags: [Pastilhas]
+      summary: Cadastrar tipo de pastilha
+      description: Restrito a usuarios com perfil GERENTE, conforme RN06.
+      operationId: criarPastilha
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PastilhaInput'
+            example:
+              codigo: PST-1001
+              descricao: Pastilha de metal duro para torneamento externo
+              unidadeMedida: UN
+              fabricanteId: 6f1a2b3c-1111-4a2b-9c3d-000000000001
+              fornecedorId: 6f1a2b3c-2222-4a2b-9c3d-000000000002
+              estoqueMinimo: 20
+              estoqueMaximo: 200
+      responses:
+        '201':
+          description: Pastilha cadastrada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pastilha'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '403':
+          $ref: '#/components/responses/Proibido'
+        '409':
+          $ref: '#/components/responses/Conflito'
+
+  /pastilhas/{pastilhaId}:
+    parameters:
+      - $ref: '#/components/parameters/PastilhaIdParam'
+    get:
+      tags: [Pastilhas]
+      summary: Consultar pastilha por id
+      operationId: obterPastilha
+      responses:
+        '200':
+          description: Dados da pastilha
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pastilha'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+    put:
+      tags: [Pastilhas]
+      summary: Atualizar pastilha
+      description: Restrito a usuarios com perfil GERENTE, conforme RN01 e RN06.
+      operationId: atualizarPastilha
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PastilhaInput'
+      responses:
+        '200':
+          description: Pastilha atualizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pastilha'
+        '403':
+          $ref: '#/components/responses/Proibido'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+    delete:
+      tags: [Pastilhas]
+      summary: Inativar pastilha
+      operationId: removerPastilha
+      responses:
+        '204':
+          description: Pastilha inativada com sucesso
+        '403':
+          $ref: '#/components/responses/Proibido'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /pastilhas/{pastilhaId}/estoque:
+    parameters:
+      - $ref: '#/components/parameters/PastilhaIdParam'
+    get:
+      tags: [Pastilhas]
+      summary: Consultar saldo de estoque em tempo real
+      description: RF05.
+      operationId: obterSaldoEstoque
+      responses:
+        '200':
+          description: Saldo de estoque atual
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaldoEstoque'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /pastilhas/{pastilhaId}/ajustes:
+    parameters:
+      - $ref: '#/components/parameters/PastilhaIdParam'
+    post:
+      tags: [Pastilhas]
+      summary: Registrar ajuste manual de estoque
+      description: Exige motivo obrigatorio, conforme RN07. Restrito a GERENTE, conforme RN06.
+      operationId: registrarAjusteEstoque
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AjusteEstoqueInput'
+            example:
+              tipoAjuste: SAIDA
+              quantidade: 5
+              motivo: AVARIA
+              observacao: Pastilhas danificadas durante o manuseio
+      responses:
+        '201':
+          description: Ajuste registrado e saldo atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movimentacao'
+        '403':
+          $ref: '#/components/responses/Proibido'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '409':
+          description: Saldo insuficiente para o ajuste, conforme RN05
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /movimentacoes:
+    get:
+      tags: [Movimentacoes]
+      summary: Consultar historico de movimentacoes
+      description: RF07.
+      operationId: listarMovimentacoes
+      parameters:
+        - $ref: '#/components/parameters/PaginaParam'
+        - $ref: '#/components/parameters/TamanhoParam'
+        - name: pastilhaId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: tipo
+          in: query
+          schema:
+            $ref: '#/components/schemas/TipoMovimentacao'
+        - name: dataInicio
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: dataFim
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Lista de movimentacoes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Movimentacao'
+    post:
+      tags: [Movimentacoes]
+      summary: Registrar entrada ou saida
+      description: Exige identificacao do item, conforme RN03. Saidas nao podem exceder o saldo, conforme RN05.
+      operationId: criarMovimentacao
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MovimentacaoInput'
+            example:
+              pastilhaId: 6f1a2b3c-3333-4a2b-9c3d-000000000003
+              tipo: SAIDA
+              quantidade: 10
+              origem: PRODUCAO
+              referenciaOrigem: OP-4521
+      responses:
+        '201':
+          description: Movimentacao registrada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movimentacao'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '409':
+          description: Saldo insuficiente para a saida solicitada, conforme RN05
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /movimentacoes/{movimentacaoId}:
+    parameters:
+      - name: movimentacaoId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [Movimentacoes]
+      summary: Consultar movimentacao por id
+      operationId: obterMovimentacao
+      responses:
+        '200':
+          description: Dados da movimentacao
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movimentacao'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /alertas:
+    get:
+      tags: [Alertas]
+      summary: Listar alertas de estoque critico
+      description: RF08 e RN02.
+      operationId: listarAlertas
+      parameters:
+        - $ref: '#/components/parameters/PaginaParam'
+        - $ref: '#/components/parameters/TamanhoParam'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/StatusAlerta'
+      responses:
+        '200':
+          description: Lista de alertas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Alerta'
+
+  /relatorios/consumo:
+    get:
+      tags: [Relatorios]
+      summary: Relatorio de consumo de materiais
+      operationId: obterRelatorioConsumo
+      parameters:
+        - $ref: '#/components/parameters/DataInicioParam'
+        - $ref: '#/components/parameters/DataFimParam'
+      responses:
+        '200':
+          description: Relatorio gerado com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RelatorioConsumoItem'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+
+  /relatorios/movimentacao:
+    get:
+      tags: [Relatorios]
+      summary: Relatorio de movimentacoes de estoque
+      operationId: obterRelatorioMovimentacao
+      parameters:
+        - $ref: '#/components/parameters/DataInicioParam'
+        - $ref: '#/components/parameters/DataFimParam'
+      responses:
+        '200':
+          description: Relatorio gerado com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Movimentacao'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+
+  /relatorios/reposicao:
+    get:
+      tags: [Relatorios]
+      summary: Relatorio de necessidade de reposicao
+      operationId: obterRelatorioReposicao
+      responses:
+        '200':
+          description: Relatorio gerado com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RelatorioReposicaoItem'
+
+  /auditoria:
+    get:
+      tags: [Auditoria]
+      summary: Consultar log de auditoria
+      description: Data, hora e usuario responsavel por cada operacao, conforme RF11. Restrito a GERENTE.
+      operationId: listarAuditoria
+      parameters:
+        - $ref: '#/components/parameters/PaginaParam'
+        - $ref: '#/components/parameters/TamanhoParam'
+        - name: entidade
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de registros de auditoria
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RegistroAuditoria'
+        '403':
+          $ref: '#/components/responses/Proibido'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    PaginaParam:
+      name: pagina
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    TamanhoParam:
+      name: tamanho
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    DataInicioParam:
+      name: dataInicio
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date
+    DataFimParam:
+      name: dataFim
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date
+    UsuarioIdParam:
+      name: usuarioId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    FabricanteIdParam:
+      name: fabricanteId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    FornecedorIdParam:
+      name: fornecedorId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PastilhaIdParam:
+      name: pastilhaId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    RequisicaoInvalida:
+      description: Requisicao invalida ou campos obrigatorios ausentes
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NaoAutorizado:
+      description: Usuario nao autenticado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Proibido:
+      description: Sem permissao para a operacao, conforme RN06
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NaoEncontrado:
+      description: Recurso nao encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflito:
+      description: Conflito com o estado atual do recurso
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        codigo:
+          type: string
+          example: RECURSO_NAO_ENCONTRADO
+        mensagem:
+          type: string
+        detalhes:
+          type: array
+          items:
+            type: string
+      required: [codigo, mensagem]
+
+    PerfilUsuario:
+      type: string
+      enum: [GERENTE, OPERADOR]
+
+    LoginRequest:
+      type: object
+      properties:
+        login:
+          type: string
+        senha:
+          type: string
+          format: password
+          minLength: 6
+      required: [login, senha]
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        tipo:
+          type: string
+          example: Bearer
+        usuario:
+          $ref: '#/components/schemas/Usuario'
+      required: [token, tipo, usuario]
+
+    Usuario:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nome:
+          type: string
+        login:
+          type: string
+        perfil:
+          $ref: '#/components/schemas/PerfilUsuario'
+        ativo:
+          type: boolean
+      required: [id, nome, login, perfil, ativo]
+
+    UsuarioInput:
+      type: object
+      properties:
+        nome:
+          type: string
+          minLength: 3
+          maxLength: 150
+        login:
+          type: string
+          minLength: 3
+          maxLength: 60
+        senha:
+          type: string
+          format: password
+          minLength: 6
+        perfil:
+          $ref: '#/components/schemas/PerfilUsuario'
+      required: [nome, login, senha, perfil]
+
+    Parceiro:
+      description: Representa um fabricante ou fornecedor cadastrado, conforme RF02.
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nome:
+          type: string
+        cnpj:
+          type: string
+        contato:
+          type: string
+      required: [id, nome]
+
+    ParceiroInput:
+      type: object
+      properties:
+        nome:
+          type: string
+          minLength: 2
+          maxLength: 150
+        cnpj:
+          type: string
+          pattern: '^[0-9]{14}$'
+        contato:
+          type: string
+      required: [nome]
+
+    UnidadeMedida:
+      type: string
+      enum: [UN, CX, KG, PC]
+
+    SituacaoEstoque:
+      type: string
+      enum: [NORMAL, CRITICO]
+
+    Pastilha:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        descricao:
+          type: string
+        unidadeMedida:
+          $ref: '#/components/schemas/UnidadeMedida'
+        fabricanteId:
+          type: string
+          format: uuid
+        fornecedorId:
+          type: string
+          format: uuid
+        estoqueMinimo:
+          type: integer
+          minimum: 0
+        estoqueMaximo:
+          type: integer
+          minimum: 0
+        estoqueAtual:
+          type: integer
+          minimum: 0
+        situacaoEstoque:
+          $ref: '#/components/schemas/SituacaoEstoque'
+        ativo:
+          type: boolean
+      required: [id, codigo, descricao, unidadeMedida, estoqueMinimo, estoqueAtual]
+
+    PastilhaInput:
+      type: object
+      properties:
+        codigo:
+          type: string
+          minLength: 2
+          maxLength: 30
+        descricao:
+          type: string
+          minLength: 3
+          maxLength: 200
+        unidadeMedida:
+          $ref: '#/components/schemas/UnidadeMedida'
+        fabricanteId:
+          type: string
+          format: uuid
+        fornecedorId:
+          type: string
+          format: uuid
+        estoqueMinimo:
+          type: integer
+          minimum: 0
+        estoqueMaximo:
+          type: integer
+          minimum: 0
+      required: [codigo, descricao, unidadeMedida, estoqueMinimo]
+
+    SaldoEstoque:
+      type: object
+      properties:
+        pastilhaId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        quantidadeAtual:
+          type: integer
+        estoqueMinimo:
+          type: integer
+        situacao:
+          $ref: '#/components/schemas/SituacaoEstoque'
+      required: [pastilhaId, quantidadeAtual, estoqueMinimo, situacao]
+
+    TipoMovimentacao:
+      type: string
+      enum: [ENTRADA, SAIDA, AJUSTE]
+
+    OrigemMovimentacao:
+      type: string
+      enum: [COMPRA, PRODUCAO, AJUSTE_MANUAL]
+
+    MotivoAjuste:
+      description: Motivo obrigatorio para ajustes manuais de saldo, conforme RN07.
+      type: string
+      enum: [AVARIA, PERDA, ERRO_CONTAGEM, OUTRO]
+
+    Movimentacao:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        pastilhaId:
+          type: string
+          format: uuid
+        tipo:
+          $ref: '#/components/schemas/TipoMovimentacao'
+        quantidade:
+          type: integer
+          minimum: 1
+        saldoAposMovimentacao:
+          type: integer
+        origem:
+          $ref: '#/components/schemas/OrigemMovimentacao'
+        referenciaOrigem:
+          type: string
+        motivoAjuste:
+          $ref: '#/components/schemas/MotivoAjuste'
+        observacao:
+          type: string
+        usuarioId:
+          type: string
+          format: uuid
+        dataHora:
+          type: string
+          format: date-time
+      required: [id, pastilhaId, tipo, quantidade, saldoAposMovimentacao, usuarioId, dataHora]
+
+    MovimentacaoInput:
+      type: object
+      properties:
+        pastilhaId:
+          type: string
+          format: uuid
+        tipo:
+          $ref: '#/components/schemas/TipoMovimentacao'
+        quantidade:
+          type: integer
+          minimum: 1
+        origem:
+          $ref: '#/components/schemas/OrigemMovimentacao'
+        referenciaOrigem:
+          type: string
+      required: [pastilhaId, tipo, quantidade, origem]
+
+    AjusteEstoqueInput:
+      type: object
+      properties:
+        tipoAjuste:
+          $ref: '#/components/schemas/TipoMovimentacao'
+        quantidade:
+          type: integer
+          minimum: 1
+        motivo:
+          $ref: '#/components/schemas/MotivoAjuste'
+        observacao:
+          type: string
+          maxLength: 300
+      required: [tipoAjuste, quantidade, motivo]
+
+    StatusAlerta:
+      type: string
+      enum: [ATIVO, RESOLVIDO]
+
+    Alerta:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        pastilhaId:
+          type: string
+          format: uuid
+        codigoPastilha:
+          type: string
+        quantidadeAtual:
+          type: integer
+        estoqueMinimo:
+          type: integer
+        status:
+          $ref: '#/components/schemas/StatusAlerta'
+        geradoEm:
+          type: string
+          format: date-time
+      required: [id, pastilhaId, quantidadeAtual, estoqueMinimo, status]
+
+    RelatorioConsumoItem:
+      type: object
+      properties:
+        pastilhaId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        quantidadeConsumida:
+          type: integer
+        periodoInicio:
+          type: string
+          format: date
+        periodoFim:
+          type: string
+          format: date
+
+    RelatorioReposicaoItem:
+      type: object
+      properties:
+        pastilhaId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        quantidadeAtual:
+          type: integer
+        estoqueMinimo:
+          type: integer
+        quantidadeSugeridaCompra:
+          type: integer
+
+    AcaoAuditoria:
+      type: string
+      enum: [CRIACAO, ALTERACAO, EXCLUSAO]
+
+    RegistroAuditoria:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        entidade:
+          type: string
+          example: Pastilha
+        entidadeId:
+          type: string
+          format: uuid
+        acao:
+          $ref: '#/components/schemas/AcaoAuditoria'
+        usuarioId:
+          type: string
+          format: uuid
+        dataHora:
+          type: string
+          format: date-time
+      required: [id, entidade, entidadeId, acao, usuarioId, dataHora]
+
+security:
+  - bearerAuth: []
